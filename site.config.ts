@@ -6,7 +6,7 @@ export const site = {
   emirate: "Dubai",
   coverage: "Dubai and across the UAE",
   headline: "Two advisors.\nOne conversation.", // \n starts a new line
-  intro: "Buying a home or investing in Dubai? Work directly with both of us to compare neighbourhoods, costs and the projects on your shortlist.",
+  intro: "We help you compare homes, weigh the costs and choose where to buy in Dubai and across the UAE.",
   description: "Compare property in Dubai and across the UAE with two dedicated consultants.",
 
   // Keep false until real content is ready. While false: a preview banner shows,

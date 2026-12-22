@@ -34,6 +34,8 @@ export function Skyline() {
 const SKIES = [["#eadfc4", "#d9b868"], ["#cfdccf", "#fbf0d2"], ["#e3d3a4", "#c29a45"]];
 /** Placeholder picture for a listing. Replace with real photos. */
 export function HomeArt({ listing, index = 0 }: { listing: Listing; index?: number }) {
+  const photo = ['sample-marina-one-bed', 'sample-hills-family-villa', 'sample-jvc-townhouse', 'sample-jlt-one-bed-rent', 'sample-bay-two-bed-rent', 'sample-palm-penthouse'].indexOf(listing.slug);
+  if (listing.sample && photo >= 0) return <img className="art" src={`/home-${photo}.webp`} loading="lazy" alt={`Illustrative ${listing.type.toLowerCase()} in ${listing.area}`} />;
   const [sky, sun] = SKIES[index % 3];
   const tall = listing.type === "Apartment" || listing.type === "Penthouse";
   return (

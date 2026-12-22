@@ -12,13 +12,13 @@ export default function Home() {
   return <>
     <section className="portrait">
       <div className="intro">
-        <span className="eyebrow">Dubai &nbsp; / &nbsp; United Arab Emirates</span>
+        <span className="eyebrow">Real estate consultants · Dubai, UAE</span>
         <h1>Two advisors.<br/><em>One conversation.</em></h1>
         <p>{site.intro}</p>
-        <div className="actions"><Link className="btn" href="#enquire">Talk to us &nbsp; ↗</Link><Link href="/about">Meet us</Link></div>
+        <div className="actions"><Link className="btn" href="#enquire">Plan a consultation &nbsp; ↗</Link><Link href="/about">Meet us</Link></div>
       </div>
     </section>
-    <section className="band method"><span className="eyebrow">Our approach</span><h2>How we work with you</h2><Steps /></section>
+    <section id="approach" className="band method"><span className="eyebrow">Our approach</span><h2>How we work <em>with you</em></h2><Steps /></section>
     {guide && <section className="band split feature">
       <GuidePicture guide={guide} />
       <div><span className="eyebrow">Field notes &nbsp; / &nbsp; Dubai</span><h2>{guide.title}</h2><p>{guide.summary}</p><p><Link className="btn" href={`/guides/${guide.slug}`}>Read our notes</Link></p></div>
@@ -28,10 +28,10 @@ export default function Home() {
       <div className="grid">{listings.slice(0, 3).map((l, i) => <ListingCard key={l.slug} listing={l} index={i} />)}</div>
     </section>}
     <section className="band dark">
-      <h2>Start with the neighbourhood</h2>
+      <h2>Explore Dubai by neighbourhood</h2>
       <ul className="areas">{site.areas.map((a) => <li key={a.name}><Link href={`/properties?area=${encodeURIComponent(a.name)}`}>{a.name}</Link><p>{a.note}</p></li>)}</ul>
     </section>
-    {site.questions.length > 0 && <section className="band"><h2>Before you decide</h2>
+    {site.questions.length > 0 && <section className="band questions"><h2>Questions we hear</h2>
       <div className="faq">{site.questions.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}</div></section>}
     <section className="band split tinted" id="enquire">
       <div><h2>Tell us what you&rsquo;re looking for</h2><p>Share a project you’re considering or a question you’re stuck on. We’ll use it to start our conversation.</p></div>

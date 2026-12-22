@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   ...(!site.launched && { robots: { index: false, follow: false } }),
 };
 
-const NAV = [["Meet us", "/about"], ["Projects", "/properties"], ["Area guides", "/areas"]];
+const NAV = [["Our approach", "/#approach"], ["Meet us", "/about"], ["Projects", "/properties"], ["Area guides", "/areas"]];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { contact: c, legal, colors } = site;
@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en" className={`${display.variable} ${body.variable}`} style={vars}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        {!site.launched && <p className="preview">Preview · Illustrative portraits and sample properties. Prices are for demonstration only.</p>}
+        {!site.launched && <p className="preview">Design preview · Portraits, properties and prices are illustrative.</p>}
         <header className="band top">
           <Link className="logo" href="/"><img src="/mark.svg" width="43" height="50" alt=""/><span>OSMO<small>REALTY</small></span></Link>
           <nav aria-label="Main">{NAV.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}<Link className="btn small" href="/contact">Talk to us ↗</Link></nav>
