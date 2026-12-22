@@ -14,12 +14,17 @@ export async function POST(req: Request) {
   try { body = JSON.parse(raw); } catch { return reply(400, { error: FAILED }); }
   if (!body || typeof body !== "object") return reply(400, { error: FAILED });
 
-  // Hidden field that only bots fill in. Look successful, save nothing.
-  if (body.company_website) return reply(200, { ok: true });
+  // Hidden field that bots fill in. Autofill can fill it too, so never pretend it was saved:
+  // the form clears the field and asks the person to send again.
+  if (body.hp_check) {
+    console.warn("Enquiry not saved: hidden field was filled");
+    return reply(400, { error: "That didn't go through. Please press Send enquiry once more.", field: "hp_check" });
+  }
 
   const parsed = enquirySchema.safeParse(body);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
+    console.info("Enquiry not saved: check failed on", String(issue.path[0] ?? "form"));
     return reply(400, { error: issue.message, field: String(issue.path[0] ?? "") });
   }
 
@@ -36,6 +41,7 @@ export async function POST(req: Request) {
     });
     if (!res.ok) { console.error("Saving enquiry failed with status", res.status); return reply(502, { error: FAILED }); }
     if ((await res.json()) === "rate_limited") return reply(429, { error: "We already have your enquiries. We'll be in touch soon." });
+    console.info("Enquiry saved");
     return reply(200, { ok: true });
   } catch (e) {
     console.error("Saving enquiry failed:", e instanceof Error ? e.name : "unknown");

@@ -19,7 +19,9 @@ export function EnquiryForm({ areas, listing, area, deal }: { areas: string[]; l
       if (res.ok) return setState("sent");
       const problem = await res.json();
       setError(problem);
-      if (problem.field) form.querySelector<HTMLElement>(`[name="${problem.field}"]`)?.focus();
+      const field = form.querySelector<HTMLInputElement>(`[name="${problem.field}"]`);
+      if (problem.field === "hp_check") { if (field) field.value = ""; }
+      else field?.focus();
     } catch { setError({ error: "You seem to be offline. Please try again." }); }
     setState("idle");
   }
@@ -48,7 +50,7 @@ export function EnquiryForm({ areas, listing, area, deal }: { areas: string[]; l
         <select name="financing" defaultValue=""><option value="">Not sure yet</option><option value="cash">Cash</option>
           <option value="pre_approved">Mortgage, already pre-approved</option><option value="mortgage_needed">Mortgage, not arranged yet</option></select></label>}
       <label className="wide">Message<textarea name="message" rows={3} maxLength={1500} /></label>
-      <div className="trap" aria-hidden="true"><label>Leave this empty<input name="company_website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div className="trap" aria-hidden="true"><label>Leave this empty<input name="hp_check" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore /></label></div>
       <label className="wide check"><input name="consent" type="checkbox" required {...bad("consent")} />
         <span>I agree to be contacted about this enquiry. See our <a href="/privacy">privacy notice</a>.</span></label>
       {error && <p id="form-error" className="wide error" role="alert">{error.error}</p>}
