@@ -9,9 +9,9 @@ export const site = {
   intro: "We help you compare homes, weigh the costs and choose where to buy in Dubai and across the UAE.",
   description: "Compare property in Dubai and across the UAE with two dedicated consultants.",
 
-  // Keep false until real content is ready. While false: a preview banner shows,
-  // sample listings show, and search engines are told to stay away.
-  launched: false,
+  // While false, a preview banner and sample listings show. Search engines are told to
+  // stay away until this is true and legal.licenceNumber below is filled in.
+  launched: true,
 
   colors: { main: "#063b2f", deep: "#02271f", accent: "#cfb06a", page: "#faf5ec", tint: "#f1e8d6", line: "#cdb987" },
 

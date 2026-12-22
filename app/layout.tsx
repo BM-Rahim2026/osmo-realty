@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: `${site.name} | Property in ${site.emirate}`, template: `%s | ${site.name}` },
   description: site.description,
   ...(site.url && { metadataBase: new URL(site.url) }),
-  ...(!site.launched && { robots: { index: false, follow: false } }),
+  ...(!(site.launched && site.legal.licenceNumber) && { robots: { index: false, follow: false } }),
 };
 
 const NAV = [["Our approach", "/#approach"], ["Meet us", "/about"], ["Projects", "/properties"], ["Area guides", "/areas"]];

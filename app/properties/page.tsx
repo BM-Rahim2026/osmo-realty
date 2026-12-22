@@ -10,6 +10,11 @@ export default async function Properties({ searchParams }: { searchParams: Promi
   const q = await searchParams;
   const one = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
   const f: Filters = { deal: one("deal"), area: one("area"), beds: one("beds"), max: one("max") };
+  if (!listings.length) return <section className="band">
+    <h1>Projects</h1>
+    <p className="lead">Tell us your budget and preferred area, and we&rsquo;ll suggest projects to compare.</p>
+    <p><Link className="btn" href="/contact">Send an enquiry</Link></p>
+  </section>;
   const found = filterListings(listings, f);
   return <section className="band">
     <h1>Properties</h1>
