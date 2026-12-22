@@ -6,7 +6,7 @@ export const site = {
   emirate: "Dubai",
   coverage: "Dubai and across the UAE",
   headline: "Two advisors.\nOne conversation.", // \n starts a new line
-  intro: "We’re two real estate consultants helping you compare projects, understand the trade-offs and decide where to buy or rent in the UAE.",
+  intro: "Buying a home or investing in Dubai? Work directly with both of us to compare neighbourhoods, costs and the projects on your shortlist.",
   description: "Compare property in Dubai and across the UAE with two dedicated consultants.",
 
   // Keep false until real content is ready. While false: a preview banner shows,
@@ -29,12 +29,12 @@ export const site = {
     { name: "Dubai Creek Harbour", note: "Waterfront homes around Creek Beach and Creek Island." },
   ],
 
-  about: "We work together on the same brief. Bring us a brochure, a shortlist or just an idea of where you’d like to live. We’ll look at what each option means for your daily life and your finances.",
+  about: "We’re two Dubai-based real estate consultants. We work together with you from the first conversation through the final comparison. Bring us a brochure, a shortlist or just an idea of where you’d like to live. We’ll look at what each option means for your daily life and your finances.",
 
   steps: [
-    { title: "We listen", text: "Tell us what matters, from a shorter school run to a rental income target. We start with your plans and budget." },
-    { title: "We compare", text: "We put floor plans, payment dates and running costs side by side so you can see where each project fits." },
-    { title: "We guide", text: "We walk through your shortlist together and flag questions to take to the developer before you commit." },
+    { title: "Your priorities", text: "Tell us what matters, from a shorter school run to a rental income target. We start with your plans and budget." },
+    { title: "The comparison", text: "We put floor plans, payment dates and running costs side by side so you can see where each project fits." },
+    { title: "Your next move", text: "We walk through your shortlist together and flag questions to take to the developer before you commit." },
   ],
 
   // Shown on the home page and in the "Ask" button. Empty the list to hide both.
