@@ -3,7 +3,7 @@
 <title>OSMO Realty | Two real estate consultants in Dubai</title>
 <meta name="description" content="Compare Dubai and UAE property projects with two dedicated consultants. Explore neighbourhoods, payment plans and questions to ask before buying.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
-<body>
+<body data-connected="false">
 <header><a class="logo" href="#"><img src="mark.svg" alt=""><span>OSMO<small>REALTY</small></span></a>
 <nav id="links"><a href="#approach">Our approach</a><a href="#projects">Projects</a><a href="#insights">Insights</a></nav>
 <button onclick="contact()">Request a consultation</button><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
@@ -30,5 +30,5 @@
 <dialog id="consult"><small>Personal consultation</small><h2>Start a conversation</h2>
 <form><label>What are you planning?<select id="goal"><option>Buying a home</option><option>Investing</option><option>Comparing projects</option></select></label>
 <label>Questions or preferred call times<textarea id="message" maxlength="900" placeholder="Areas, timing, budget or a project you like"></textarea></label>
-<p id="notice"></p><button id="send">Copy inquiry</button><p role="status" id="statusText"></p></form></dialog>
+<div id="fields" hidden><label>Name <input name="full_name" minlength="2" maxlength="100"></label><label>Email <input type="email" name="email" maxlength="200"></label><label><input type="checkbox" name="consent"> I agree to OSMO storing my inquiry and contacting me about it.</label></div><p id="notice"></p><button id="send">Copy inquiry</button><p role="status" id="statusText"></p></form></dialog>
 <script src="app.js"></script></body></html>

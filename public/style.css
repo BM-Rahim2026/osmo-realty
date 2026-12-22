@@ -75,3 +75,4 @@ footer button{margin-top:25px}
 .line{margin-left:1em}
 #ask{bottom:12px;right:12px;font-size:15px}
 }
+input:not([type=checkbox]){display:block;width:100%;padding:10px;margin:6px 0 15px;font:16px Arial} #fields{font:15px Arial}
