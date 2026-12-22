@@ -4,9 +4,10 @@ export const site = {
   shortName: "OSMO",
   url: "", // e.g. "https://osmorealty.ae"
   emirate: "Dubai",
-  headline: "Find your place in Dubai",
-  intro: "Homes to buy, rent or invest in, with one person looking after you from first question to handover of the keys.",
-  description: "Property to buy, rent and invest in across Dubai.",
+  coverage: "Dubai and across the UAE",
+  headline: "Two advisors.\nOne conversation.", // \n starts a new line
+  intro: "We’re two real estate consultants helping you compare projects, understand the trade-offs and decide where to buy or rent in the UAE.",
+  description: "Compare property in Dubai and across the UAE with two dedicated consultants.",
 
   // Keep false until real content is ready. While false: a preview banner shows,
   // sample listings show, and search engines are told to stay away.
@@ -25,5 +26,35 @@ export const site = {
     { name: "Dubai Hills Estate", note: "Villas and apartments around a golf course and park." },
     { name: "Jumeirah Lakes Towers", note: "Clusters of towers beside landscaped lakes." },
     { name: "Palm Jumeirah", note: "Beachside apartments and villas on the palm-shaped island." },
+    { name: "Dubai Creek Harbour", note: "Waterfront homes around Creek Beach and Creek Island." },
+  ],
+
+  about: "We work together on the same brief. Bring us a brochure, a shortlist or just an idea of where you’d like to live. We’ll look at what each option means for your daily life and your finances.",
+
+  steps: [
+    { title: "We listen", text: "Tell us what matters, from a shorter school run to a rental income target. We start with your plans and budget." },
+    { title: "We compare", text: "We put floor plans, payment dates and running costs side by side so you can see where each project fits." },
+    { title: "We guide", text: "We walk through your shortlist together and flag questions to take to the developer before you commit." },
+  ],
+
+  // Shown on the home page and in the "Ask" button. Empty the list to hide both.
+  questions: [
+    { q: "Should I buy off-plan or ready?", a: "Start with your move-in deadline. A ready home lets you inspect the actual unit and check occupancy. With off-plan, compare the handover terms with your timeline and budget for extra rent if delivery slips." },
+    { q: "How do I compare two payment plans?", a: "Convert each percentage into dirhams and plot every instalment on a calendar. Add fees and mark how much cash you need before handover. A smaller deposit can hide a much larger final payment." },
+    { q: "Can you help outside Dubai?", a: "Yes. Dubai is our main focus, and we work across all seven emirates. Tell us which areas you’re weighing up and why." },
+  ],
+
+  // Area guides at /guides/<slug>. The first one is featured on the home page.
+  guides: [
+    {
+      slug: "dubai-creek-harbour", area: "Dubai Creek Harbour",
+      title: "A closer look at Dubai Creek Harbour", summary: "What we’d check before choosing a waterfront home.",
+      image: "/creek.webp", imageNote: "Illustration, not a photo of a real development",
+      sections: [
+        { heading: "Near the beach", text: "Start with the route from the lobby to the water. Check which facilities residents can access and whether they’re included in service charges." },
+        { heading: "On Creek Island", text: "Compare the exact unit orientation and floor against the master plan. Ask which plots sit between your balcony and the creek and what may be built there." },
+        { heading: "For both", text: "Request the annual service charge estimate for your unit. Walk the route to parking and shops at the time you’d normally use them." },
+      ],
+    },
   ],
 };

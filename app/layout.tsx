@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Gelasio } from "next/font/google";
 import Link from "next/link";
 import { site } from "@/site.config";
+import { Ask } from "@/components/Ask";
 import "./globals.css";
 
 const display = Gelasio({ subsets: ["latin"], variable: "--display" });
@@ -30,7 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
         <main id="main">{children}</main>
         <footer className="band foot">
-          <div><p className="logo">{site.name}</p><p>Property in {site.emirate}</p></div>
+          <div><p className="logo">{site.name}</p><p>Property in {site.coverage}</p></div>
           <nav aria-label="Footer">{NAV.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}<Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link></nav>
           <div>
             {c.phone && <p><a href={`tel:${c.phone}`}>{c.phone}</a></p>}
@@ -42,6 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
         {c.whatsapp && <a className="btn wa" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener">WhatsApp us</a>}
+        {site.questions.length > 0 && <Ask name={site.shortName} questions={site.questions} />}
       </body>
     </html>
   );

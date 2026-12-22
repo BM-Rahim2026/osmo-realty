@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export function EnquiryForm({ areas, listing, area, deal }: { areas: string[]; listing?: string; area?: string; deal?: "sale" | "rent" }) {
+export function EnquiryForm({ areas, listing, area, deal, message }: { areas: string[]; message?: string; listing?: string; area?: string; deal?: "sale" | "rent" }) {
   const [purpose, setPurpose] = useState(deal === "rent" ? "rent" : "");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<{ error: string; field?: string } | null>(null);
@@ -49,7 +49,7 @@ export function EnquiryForm({ areas, listing, area, deal }: { areas: string[]; l
       {purpose !== "rent" && <label className="wide">How would you pay?
         <select name="financing" defaultValue=""><option value="">Not sure yet</option><option value="cash">Cash</option>
           <option value="pre_approved">Mortgage, already pre-approved</option><option value="mortgage_needed">Mortgage, not arranged yet</option></select></label>}
-      <label className="wide">Message<textarea name="message" rows={3} maxLength={1500} /></label>
+      <label className="wide">Message<textarea name="message" rows={3} maxLength={1500} defaultValue={message} /></label>
       <div className="trap" aria-hidden="true"><label>Leave this empty<input name="hp_check" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore /></label></div>
       <label className="wide check"><input name="consent" type="checkbox" required {...bad("consent")} />
         <span>I agree to be contacted about this enquiry. See our <a href="/privacy">privacy notice</a>.</span></label>
