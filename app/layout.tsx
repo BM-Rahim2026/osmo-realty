@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Familjen_Grotesk, Figtree } from "next/font/google";
+import { Figtree, Gelasio } from "next/font/google";
 import Link from "next/link";
 import { site } from "@/site.config";
 import "./globals.css";
 
-const display = Familjen_Grotesk({ subsets: ["latin"], variable: "--display" });
+const display = Gelasio({ subsets: ["latin"], variable: "--display" });
 const body = Figtree({ subsets: ["latin"], variable: "--body" });
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ const NAV = [["Properties", "/properties"], ["Areas", "/areas"], ["About", "/abo
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { contact: c, legal, colors } = site;
-  const vars = { "--main": colors.main, "--deep": colors.deep, "--accent": colors.accent, "--tint": colors.tint } as React.CSSProperties;
+  const vars = { "--main": colors.main, "--deep": colors.deep, "--accent": colors.accent, "--tint": colors.tint, "--page": colors.page, "--line": colors.line } as React.CSSProperties;
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`} style={vars}>
       <body>

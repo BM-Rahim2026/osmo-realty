@@ -12,7 +12,7 @@ export const site = {
   // sample listings show, and search engines are told to stay away.
   launched: false,
 
-  colors: { main: "#0d3f45", deep: "#082a2f", accent: "#ff6a4d", tint: "#e3f1f0" },
+  colors: { main: "#063b2f", deep: "#02271f", accent: "#cfb06a", page: "#faf5ec", tint: "#f1e8d6", line: "#cdb987" },
 
   // Leave blank until confirmed. Blank details are hidden on the site.
   contact: { whatsapp: "", phone: "", email: "", address: "" }, // whatsapp and phone as +9715XXXXXXXX
