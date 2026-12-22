@@ -1,3 +1,5 @@
+import { checkBotId } from "botid/server";
+import { looksLikeBot } from "@/lib/bot";
 import { enquirySchema } from "@/lib/enquiry";
 
 const reply = (status: number, body: object) => Response.json(body, { status });
@@ -26,6 +28,11 @@ export async function POST(req: Request) {
     const issue = parsed.error.issues[0];
     console.info("Enquiry not saved: check failed on", String(issue.path[0] ?? "form"));
     return reply(400, { error: issue.message, field: String(issue.path[0] ?? "") });
+  }
+
+  if (await looksLikeBot(() => checkBotId({ advancedOptions: { checkLevel: "basic" } }))) {
+    console.warn("Enquiry not saved: looked automated");
+    return reply(403, { error: "We couldn't confirm this came from a person, so it wasn't sent. Please refresh the page and try again." });
   }
 
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
