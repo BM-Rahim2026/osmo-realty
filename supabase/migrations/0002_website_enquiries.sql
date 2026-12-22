@@ -6,7 +6,7 @@ language plpgsql set search_path = public as $$
 declare
   v_phone text := nullif(p->>'phone','');
   v_email text := lower(nullif(p->>'email',''));
-  v_areas text[] := (select array_agg(x) from jsonb_array_elements_text(coalesce(p->'areas','[]')) x);
+  v_areas text[] := (select array_agg(x) from jsonb_array_elements_text(coalesce(nullif(p->'areas','null'),'[]')) x);
   l leads;
 begin
   if v_phone is null and v_email is null then raise exception 'phone or email required'; end if;
