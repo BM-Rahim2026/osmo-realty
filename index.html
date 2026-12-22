@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSMO Realty | Two real estate consultants in Dubai</title>
+<meta name="description" content="Compare Dubai and UAE property projects with two dedicated consultants. Explore neighbourhoods, payment plans and questions to ask before buying.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><a class="logo" href="#"><img src="mark.svg" alt=""><span>OSMO<small>REALTY</small></span></a>
+<nav id="links"><a href="#approach">Our approach</a><a href="#projects">Projects</a><a href="#insights">Insights</a></nav>
+<button onclick="contact()">Request a consultation</button><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
+<main>
+<section class="hero"><div><small>Dubai &nbsp; / &nbsp; UAE</small>
+<h1>Two advisors.<br><i>One conversation.</i></h1>
+<p>We’re two real estate consultants helping you compare projects, understand the trade-offs and decide where to buy in the UAE.</p>
+<button onclick="contact()">Talk to us</button><button class="line" onclick="meet.showModal()">Meet us &nbsp; ↗</button></div></section>
+<section id="approach"><h2>How we work with you</h2>
+<div class="steps"><article><b>01</b><h3>We listen</h3><p>Tell us what matters, from a shorter school run to a rental income target. We start with your plans and budget.</p></article>
+<article><b>02</b><h3>We compare</h3><p>We put floor plans, payment dates and running costs side by side so you can see where each project fits.</p></article>
+<article><b>03</b><h3>We guide</h3><p>We walk through your shortlist together and flag questions to take to the developer before you commit.</p></article></div></section>
+<section id="projects"><img src="creek.webp" alt="Illustration of waterfront residences in Dubai"><div>
+<small>Our project notes</small><h2>A closer look at<br>Dubai Creek Harbour</h2><p>What we’d check before choosing a waterfront home.</p><button class="line" onclick="notes.showModal()">Read our notes &nbsp; ↗</button></div></section>
+<section id="insights"><h2>Questions we hear</h2>
+<details><summary>Should I buy off-plan or ready?</summary><p>Start with your move-in deadline. A ready home lets you inspect the actual unit and check occupancy. With off-plan, compare the handover terms with your timeline and budget for extra rent if delivery slips.</p></details>
+<details><summary>How do I compare two payment plans?</summary><p>Convert each percentage into dirhams and plot every instalment on a calendar. Add fees and mark how much cash you need before handover. A smaller deposit can hide a much larger final payment.</p></details>
+<details><summary>Can you help outside Dubai?</summary><p>Yes. Dubai is our main focus, and we work across all seven emirates. Tell us which areas you’re weighing up and why.</p></details></section></main>
+<footer><h2>Tell us what <i>you’re looking for.</i></h2><button onclick="contact()">Request a consultation</button></footer>
+<button id="ask" onclick="guide.showModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 18a10 9 0 1 1 5 2L3 22Z"/><path d="M7 11h10m-10 4h6"/></svg> Ask OSMO</button>
+<dialog id="meet"><small>About OSMO</small><h2>Two consultants in Dubai</h2><p>We work together on the same brief. Bring us a brochure, a shortlist or just an idea of where you’d like to live. We’ll look at what each option means for your daily life and your finances.</p><p>Our first question is always the same. What do you want this property to do for you?</p><button onclick="contact()">Talk to us</button></dialog>
+<dialog id="notes"><small>Project notes · Dubai</small><h2>Creek Beach or Creek Island?</h2><p>For a home near the beach, start with the route from the lobby to the water. Check which facilities residents can access and whether they’re included in service charges.</p><p>For a tower on Creek Island, compare the exact unit orientation and floor against the master plan. Ask which plots sit between your balcony and the creek and what may be built there.</p><p>For both, request the annual service charge estimate for your unit and walk the route to parking and shops at the time you’d normally use them.</p><button onclick="contact('Dubai Creek Harbour')">Discuss this area</button></dialog>
+<dialog id="guide"><small>Ask OSMO · Guided answers</small><h2>How can we help?</h2><p>Choose a question for a prepared answer. Live AI chat is coming later.</p><div id="topics"></div><p id="answer" aria-live="polite"></p><button onclick="contact(answer.dataset.topic)">Talk to a consultant</button></dialog>
+<dialog id="consult"><small>Personal consultation</small><h2>Start a conversation</h2>
+<form><label>What are you planning?<select id="goal"><option>Buying a home</option><option>Investing</option><option>Comparing projects</option></select></label>
+<label>Questions or preferred call times<textarea id="message" maxlength="900" placeholder="Areas, timing, budget or a project you like"></textarea></label>
+<p id="notice"></p><button id="send">Copy inquiry</button><p role="status" id="statusText"></p></form></dialog>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,77 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf6ee;color:#092f26;font:18px Georgia,serif;--green:#063d30;--gold:#c09a56}
+header,footer,nav,.logo,.steps,#projects{display:flex;align-items:center;justify-content:space-between}
+header{padding:1.25vw 5%;border-bottom:1px solid var(--gold);position:relative;z-index:2}
+.logo{font-size:clamp(26px,3vw,52px);letter-spacing:.05em;line-height:1;gap:10px}
+.logo img{width:1.18em}
+small{display:block;text-transform:uppercase;font:600 13px Arial;letter-spacing:.28em}
+.logo small{font-size:.31em;letter-spacing:.54em;text-align:center;margin-top:.25em}
+nav{gap:3vw}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:#996b23}
+button,summary{cursor:pointer}
+button{font:inherit;color:white;background:var(--green);padding:.8em 1.6em;border:0;border-radius:3px;transition:filter .2s}
+button:hover{filter:brightness(1.35)}
+.line{background:none;color:inherit;border-bottom:1px solid var(--gold);border-radius:0;padding:.5em 0;margin-left:2em}
+#menu{display:none}
+section,footer{padding:5%}
+.hero{background:url(advisors.webp) center/cover;min-height:46vw;display:flex;align-items:center;padding-block:4%}
+h1,h2,h3{font-weight:400;letter-spacing:-.04em;line-height:1.04;margin:0}
+h1{font-size:5.55vw;margin:.38em 0}
+.hero p{font:clamp(18px,1.68vw,32px)/1.38 Georgia;max-width:35vw;margin:0 0 1.55em}
+p{font:17px/1.6 Arial;color:inherit}
+h2{font-size:clamp(35px,4vw,78px);margin-bottom:.9em}
+#approach h2,#insights h2,b{display:flex;align-items:center;gap:3%}
+#approach h2:after,#insights h2:after,b:after{content:'';height:1px;background:var(--gold);flex:1}
+.steps{align-items:start;gap:6%}
+article{flex:1}
+b{color:#956820;font:24px Georgia;gap:7%}
+h3{font-size:clamp(31px,3vw,56px);margin-top:.55em}
+#projects,footer{background:var(--green);color:#fff9ed}
+#projects{padding:0;align-items:stretch}
+#projects img{width:54%;object-fit:cover}
+#projects div{padding:5%;align-self:center}
+#projects small{color:#eec887;margin-bottom:2em}
+#projects h2{margin:0}
+#projects .line{margin:0}
+details{border-top:1px solid var(--gold);padding:1.3em 0}
+summary{list-style:none;font-size:clamp(21px,2vw,40px)}
+summary:after{content:'+';float:right}
+details[open] summary:after{content:'−'}
+details p{max-width:65ch}
+footer{padding-bottom:115px}
+footer h2{margin:0}
+footer button{background:#dfbb79;color:#08291d}
+#ask{position:fixed;bottom:22px;right:22px;display:flex;gap:10px;align-items:center;border-radius:40px;border:1px solid #daba7b;box-shadow:0 5px 24px #001e1833;padding:15px 22px}
+dialog{background:#faf6ee;color:inherit;max-width:min(94vw,540px);border:none;padding:42px 30px;border-radius:5px}
+dialog::backdrop{background:#001c18aa}
+dialog h2{font-size:37px;margin:.6em 0}
+.close{position:absolute;top:0;right:0;background:none;color:inherit;font-size:28px;padding:10px 16px}
+#topics button,select,textarea{width:100%;background:white;border:1px solid #ccb887;padding:12px;color:inherit;margin:5px 0 12px;font:16px Arial;text-align:left}
+textarea{height:100px}
+@media(max-width:950px){
+header{padding:15px 4%;font-size:15px}
+header button{padding:12px;margin-left:auto}
+#menu{display:block;background:none;color:inherit;font-size:22px;margin:0;padding:8px}
+nav{display:none;position:absolute;top:100%;left:0;background:#faf6ee;width:100%;padding:20px;font-size:18px}
+nav.open{display:flex}
+.hero{background-position:56% center;background-image:linear-gradient(90deg,#faf6eeee,transparent 53%),url(advisors.webp)}
+.hero p{max-width:40vw}
+}
+@media(max-width:740px){
+.logo{font-size:21px;gap:5px}
+header button{font-size:13px;padding:10px}
+.hero{display:block;padding:0;background:none}
+.hero:before{content:'';display:block;background:url(advisors.webp) right center/cover;height:76vw}
+.hero div,section,footer{padding:34px 6%}
+h1{font-size:10.6vw}
+.hero p{max-width:none}
+.steps,#projects,footer{display:block}
+article{margin-top:32px}
+#projects img{width:100%}
+#projects div{padding:35px 6%}
+footer{padding-bottom:105px}
+footer button{margin-top:25px}
+.line{margin-left:1em}
+#ask{bottom:12px;right:12px;font-size:15px}
+}
