@@ -12,17 +12,27 @@ export function EnquiryForm({ areas, listing, area, deal, message }: { areas: st
     const data = Object.fromEntries(new FormData(form));
     setState("sending"); setError(null);
     try {
-      const res = await fetch("/api/enquiry", {
+      // The bot check runs inside fetch, so limit the wait here as well.
+      const slow = new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 20_000));
+      const res = await Promise.race([slow, fetch("/api/enquiry", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...data, consent: data.consent === "on", listing }),
-      });
+      })]);
       if (res.ok) return setState("sent");
-      const problem = await res.json();
+      const reply = await res.json().catch(() => null);
+      // The firewall's own "too many" page has no message for people, so supply one.
+      const problem: { error: string; field?: string } = typeof reply?.error === "string" ? reply : { error: res.status === 429
+        ? "That's a lot of enquiries in a short time. Please wait 10 minutes and try again."
+        : "Sorry, we couldn't send your enquiry. Please try again shortly." };
       setError(problem);
       const field = form.querySelector<HTMLInputElement>(`[name="${problem.field}"]`);
       if (problem.field === "hp_check") { if (field) field.value = ""; }
       else field?.focus();
-    } catch { setError({ error: "You seem to be offline. Please try again." }); }
+    } catch (e) {
+      setError({ error: !navigator.onLine ? "You seem to be offline. Please try again."
+        : e instanceof Error ? "We couldn't confirm your enquiry was sent. Please try again."
+        : "Our spam check couldn't load, so your enquiry wasn't sent. Please refresh the page, or turn off your ad blocker for this site, and try again." });
+    }
     setState("idle");
   }
 

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enquirySchema, normalisePhone } from "../lib/enquiry.ts";
+import { looksLikeBot } from "../lib/bot.ts";
 import { allListings, filterListings, publishable } from "../lib/listings.ts";
 
 test("phone numbers are written one way", () => {
@@ -31,4 +32,10 @@ test("filters combine", () => {
   assert.equal(filterListings(allListings, { deal: "rent" }).length, 2);
   assert.equal(filterListings(allListings, { deal: "sale", max: "3000000", beds: "3" }).length, 1);
   assert.equal(filterListings(allListings, {}).length, 6);
+});
+test("bots are stopped, but a broken or slow check lets people through", async () => {
+  assert.equal(await looksLikeBot(async () => ({ isBot: true })), true);
+  assert.equal(await looksLikeBot(async () => ({ isBot: false })), false);
+  assert.equal(await looksLikeBot(async () => { throw new Error("down"); }), false);
+  assert.equal(await looksLikeBot(() => new Promise(() => {}), 20), false);
 });
