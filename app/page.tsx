@@ -17,6 +17,10 @@ export default function Home() {
         <p>{site.intro}</p>
         <div className="actions"><Link className="btn" href="#enquire">Plan a consultation &nbsp; ↗</Link><Link href="/about">Meet us</Link></div>
       </div>
+      <figure className="advisorPhoto">
+        <img src="/mostefa.webp" alt="Hadj Mostefa Ben Mostefa beside a scale model in a property showroom" fetchPriority="high" />
+        <figcaption><Link href="/about#mostefa">Hadj Mostefa Ben Mostefa ↗</Link><span>Real estate consultant</span></figcaption>
+      </figure>
     </section>
     <section id="approach" className="band method"><span className="eyebrow">Our approach</span><h2>How we work <em>with you</em></h2><Steps /></section>
     {guide && <section className="band split feature">
