@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enquirySchema, normalisePhone } from "../lib/enquiry.ts";
+import { newSession, passwordOk, sessionOk } from "../lib/admin-auth.ts";
+import { actionSchema } from "../lib/admin-data.ts";
 import { looksLikeBot } from "../lib/bot.ts";
 import { allListings, filterListings, publishable } from "../lib/listings.ts";
 
@@ -38,4 +40,24 @@ test("bots are stopped, but a broken or slow check lets people through", async (
   assert.equal(await looksLikeBot(async () => ({ isBot: false })), false);
   assert.equal(await looksLikeBot(async () => { throw new Error("down"); }), false);
   assert.equal(await looksLikeBot(() => new Promise(() => {}), 20), false);
+});
+
+test("the owner login can't be forged, reused after expiry or left weak", () => {
+  const env = { ADMIN_PASSWORD: "a-long-test-password", SUPABASE_SECRET_KEY: "k", SUPABASE_URL: "u" };
+  assert.ok(passwordOk(env.ADMIN_PASSWORD, env));
+  assert.ok(!passwordOk("wrong", env));
+  assert.ok(!passwordOk("short", { ...env, ADMIN_PASSWORD: "short" }));
+  assert.ok(!passwordOk("", { ...env, ADMIN_PASSWORD: undefined }));
+  const s = newSession(env, 1.7e12);
+  assert.ok(sessionOk(s, env, 1.7e12 + 1000));
+  assert.ok(!sessionOk(s, env, 1.7e12 + 13 * 3600_000));
+  assert.ok(!sessionOk(s.replace(/^\d/, "9"), env, 1.7e12));
+  assert.ok(!sessionOk(s, { ...env, ADMIN_PASSWORD: "another-long-password" }, 1.7e12));
+  for (const bad of [undefined, "", ".", "9999999999999.", "9999999999999.x"]) assert.ok(!sessionOk(bad, env));
+});
+test("the dashboard only accepts known actions and fields", () => {
+  assert.ok(!actionSchema.safeParse({ action: "sql", query: "select 1" }).success);
+  assert.ok(!actionSchema.safeParse({ action: "edit", id: 1, set: { do_not_contact: false } }).success);
+  assert.ok(!actionSchema.safeParse({ action: "reject", id: "1&status=eq.approved" }).success);
+  assert.ok(actionSchema.safeParse({ action: "edit", id: 1, set: { purpose: "", budget_max_aed: "2000000" } }).success);
 });

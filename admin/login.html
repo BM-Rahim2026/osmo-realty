@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Owner sign in | OSMO Realty</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gelasio:wght@500&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#063b2f;color:#12261f;font:16px/1.5 Figtree,system-ui,sans-serif;padding:16px}
+form{background:#faf5ec;border-radius:10px;padding:32px;width:min(400px,100%);display:grid;gap:16px}h1{font:500 32px/1.1 Gelasio,Georgia,serif;margin:0}p{margin:0}label{display:grid;gap:6px;font-weight:600}
+input,button{font:16px Figtree,system-ui,sans-serif;min-height:46px;border-radius:5px;padding:10px 12px;width:100%}input{border:1px solid #55645d;background:#fff;color:#12261f}button{border:0;background:#063b2f;color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #cfb06a;outline-offset:2px}#e{color:#a8321d;min-height:1.5em}a{color:#063b2f}</style></head>
+<body data-ready><form id="f"><h1>Owner sign in</h1><input type="text" name="username" autocomplete="username" value="owner" hidden>
+<label>Password<input id="p" type="password" autocomplete="current-password" required autofocus></label><button id="b">Sign in</button><p id="e" role="alert"></p><p><a href="/">Back to the website</a></p></form>
+<script>{const $=i=>document.getElementById(i);if(document.body.dataset.ready!=='true'){$('e').textContent='Not set up yet: the owner password is missing or shorter than 16 characters.';$('b').disabled=true}
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('e').textContent='';try{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'login',password:$('p').value})});if(r.ok)return location.reload();$('e').textContent=(await r.json()).error}catch{$('e').textContent='No connection. Please try again.'}$('b').disabled=false;$('p').select()}}</script></body></html>

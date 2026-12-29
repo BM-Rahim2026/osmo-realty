@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="main">{children}</main>
         <footer className="band foot">
           <div><p className="logo">{site.name}</p><p>Real estate consultants in {site.coverage}</p></div>
-          <nav aria-label="Footer">{NAV.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}<Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link></nav>
+          <nav aria-label="Footer">{NAV.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}<Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><a href="/admin" rel="nofollow">Owner sign in</a></nav>
           <div>
             {c.phone && <p><a href={`tel:${c.phone}`}>{c.phone}</a></p>}
             {c.email && <p><a href={`mailto:${c.email}`}>{c.email}</a></p>}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dashboard | OSMO Realty</title>
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/mark.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gelasio:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf5ec,#07201a);--card:light-dark(#fff,#0d2c24);--ink:light-dark(#12261f,#f3ecdd);--soft:light-dark(#55645d,#b3beb6);--line:light-dark(#ddcfb2,#2b4a40);--main:light-dark(#063b2f,#cfb06a);--on:light-dark(#fff,#07201a);--hot:light-dark(#a8321d,#ff9c84);--tint:light-dark(#f1e8d6,#123a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gelasio,Georgia,serif;font-weight:500;line-height:1.1;margin:0}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:25px}h3{font-size:17px;margin:0}
+p{margin:0}header,main{padding:28px max(4vw,16px)}header{background:#063b2f;color:#fff}
+header>div,main{max-width:1240px;margin:auto}main{box-sizing:content-box}header .top{display:flex;gap:16px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+#when{color:#e3d3a6;font-size:15px}#nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:24px;border-top:1px solid #cfb06a80;padding-top:16px}
+#nums b{display:block;font:500 34px/1 Gelasio,Georgia,serif}#nums span{font-size:14px;color:#e6e0d0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-bottom:40px}
+section>h2{padding-bottom:12px;border-bottom:2px solid var(--main)}
+.row{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.line{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.line>.grow{flex:1 1 140px}
+.soft{color:var(--soft);font-size:15px}.tag{background:var(--tint);border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600}.hot{color:var(--hot)}
+button,.btn{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:5px;border:1px solid var(--main);background:none;color:var(--main);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.pri{background:var(--main);color:var(--on)}header button{color:#fff;border-color:#cfb06a}button:disabled{opacity:.5;cursor:wait}
+button.name{border:0;padding:0;font-size:18px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:var(--ink);text-align:start}
+:focus-visible{outline:3px solid #cfb06a;outline-offset:2px}
+input,select,textarea{font:16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--soft);border-radius:5px;background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}label{display:grid;gap:4px;font-size:14px;font-weight:600}input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none}
+form,.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}label.check{display:flex;align-items:center;gap:10px;min-height:44px}
+#msg{padding:14px 16px;background:var(--tint);border-inline-start:0;border-radius:6px;margin-bottom:24px;display:grid;gap:10px;justify-items:start}#msg[hidden]{display:none}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:14px;color:var(--soft)}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:14px 0}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;color:var(--main);min-height:44px;display:flex;align-items:center}
+dialog{width:min(760px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:10px;padding:22px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#02271fb0}
+dialog>div{display:grid;gap:18px}.say{white-space:pre-wrap;overflow-wrap:anywhere}.bubble{background:var(--tint);border-radius:8px;padding:10px 12px;margin-top:8px}.bubble.out{background:var(--card);border:1px solid var(--line)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}#nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.tools{grid-template-columns:1fr 1fr}.tools>:first-child{grid-column:1/-1}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:empty{display:none}}
+</style></head><body>
+<header><div><div class="top"><div><h1>OSMO Realty</h1><p id="when">Loading your leads…</p></div><div class="line"><button id="refresh">Refresh</button><button id="out">Sign out</button></div></div><div id="nums"></div></div></header>
+<main>
+<div id="msg" role="status" hidden></div>
+<div class="cols"><section><h2>Call today</h2><div id="calls"></div></section><section><h2>Needs your approval</h2><div id="drafts"></div></section></div>
+<div class="cols"><section><h2>Tasks</h2><div id="tasks"></div>
+<details><summary>Add a task</summary><form id="tform"><label class="wide">Task<input id="t-title" required maxlength="300"></label><label>Due date<input id="t-due" type="date"></label><label>For<select id="t-who"><option value="owner">Me</option><option value="manager">Manager</option><option value="sales">Sales</option></select></label><button class="pri">Add task</button></form></details></section>
+<section><h2>Going quiet</h2><div id="quiet"></div></section></div>
+<section><h2>All leads</h2>
+<div class="tools"><input id="q" type="search" placeholder="Search name, phone, email or area" aria-label="Search leads"><select id="fband" aria-label="Show"><option value="">Active leads</option><option value="new">New</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="closed">Closed or opted out</option></select><select id="ftype" aria-label="Type"><option value="">Buying and renting</option><option value="sale">Buying</option><option value="rental">Renting</option><option value="unknown">Not known yet</option></select></div>
+<table class="stack"><thead><tr><th>Name</th><th>Score</th><th>Looking for</th><th>Stage</th><th>Next action</th></tr></thead><tbody id="leads"></tbody></table><p id="more" class="soft"></p>
+<details><summary>Add a lead</summary><form id="lform"><label>Full name<input id="l-name" required maxlength="120"></label><label>Phone<input id="l-phone" type="tel" placeholder="+971"></label><label>Email<input id="l-email" type="email"></label><label>Where from<input id="l-source" placeholder="Referral, event, portal"></label><label class="wide">What they told you<textarea id="l-notes" maxlength="3000"></textarea></label><label class="wide check"><input id="l-ok" type="checkbox" required>They contacted me or agreed to be contacted</label><button class="pri">Add lead</button></form></details></section>
+</main>
+<dialog id="dlg" aria-labelledby="dname"></dialog>
+<script>{
+const $=i=>document.getElementById(i),TZ='Asia/Dubai';
+let D=null,demo=false,busy=false,edits={},open=null;
+// h builds elements; every value goes in as text, never as markup.
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{}))if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(n in e&&n!=='list')e[n]=v;else if(v!=null)e.setAttribute(n,v);e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+const fill=(id,...k)=>$(id).replaceChildren(...k.flat().filter(Boolean));
+const day=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:TZ}):'';
+const time=d=>new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const iso=d=>d?new Date(d).toLocaleDateString('en-CA',{timeZone:TZ}):'';
+const aed=n=>n==null?'':'AED '+(n>=1e6?+(n/1e6).toFixed(2)+'M':Number(n).toLocaleString('en-US'));
+const PURPOSE={live_in:'Buying to live in',investment:'Investing',rent:'Renting'},FIN={cash:'Cash',pre_approved:'Mortgage pre-approved',mortgage_needed:'Needs a mortgage'},STAGES=['new','contacted','qualified','viewing','negotiating','won','lost'];
+const ASK={purpose:'Is this to live in, to invest or to rent?',area:'Which areas do you prefer?',budget:'What budget range do you have in mind?',timeline:'When would you like to buy or move?',financing:'Will you pay cash or use a mortgage?'};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'',closed=l=>l.do_not_contact||['won','lost'].includes(l.stage),lead=i=>D.leads.find(l=>l.id===i);
+const wants=l=>[PURPOSE[l.purpose],l.areas?.join(', '),l.budget_max_aed&&'up to '+aed(l.budget_max_aed),l.timeline_months!=null&&(l.timeline_months?`within ${l.timeline_months} month${l.timeline_months>1?'s':''}`:'now'),FIN[l.financing]].filter(Boolean).join(' · ');
+
+const run=async(action,data)=>{let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(40000)})}catch{throw{unclear:true,message:'No answer from the website. Check your connection and try again.'}}
+ const b=await r.json().catch(()=>({}));if(r.ok)return b;if(r.status===401)throw{out:true,message:'You have been signed out.'};if(r.status>=500)throw{unclear:true,message:'The lead database didn’t answer. Wait a moment and try again.'};throw{message:b.error||'Something went wrong. Please try again.'}};
+const say=(text,...btn)=>{$('msg').hidden=!text;fill('msg',text&&h('p',{},text),...btn)};
+const lock=b=>{busy=b;document.querySelectorAll('button').forEach(e=>e.disabled=b)};
+
+async function load(note){
+ if(busy)return;lock(true);demo=false;$('when').textContent='Loading your leads…';
+ try{D=await run('load');D.at=Date.now();lock(false);draw();say(note||'')}
+ catch(e){lock(false);if(e.out)D=null;draw();say((note?note+' ':'')+e.message,h('button',{class:'pri',onclick:()=>e.out?location.reload():load()},e.out?'Sign in':'Try again'))}
+ if(D&&!D.total&&!demo)say(note||'You have no leads yet. New website enquiries will appear here.',h('button',{onclick:example},'See an example'))}
+// One write, never repeated by itself. An unclear answer is reported as unclear.
+async function save(action,data,ok,after,no='That had already changed, so nothing was saved. Here is the latest.'){
+ if(busy)return;if(demo)return say('This is the example, so nothing was saved.',h('button',{class:'pri',onclick:()=>load()},'Back to my leads'));
+ let r;lock(true);try{r=await run(action,data)}catch(e){lock(false);$('dlg').close();
+  say(e.unclear?'I couldn’t confirm whether that was saved. Refresh and check before trying again.':'Not saved. '+e.message,h('button',{class:'pri',onclick:()=>e.out?location.reload():load()},e.out?'Sign in':'Refresh'));scrollTo({top:0});return}
+ lock(false);if(r?.n)after?.();$('dlg').close();await load(r?.n?r.note||ok:no)}
+
+function reason(l){return l.band==='hot'&&l.overdue?'Hot, and past the follow-up date':l.band==='new'?'New, not contacted yet':l.band==='hot'?'Hot lead':'Warm, and past the follow-up date'}
+function draw(){
+ const act=D?D.leads.filter(l=>!closed(l)):[],c=b=>act.filter(l=>l.band===b).length;
+ $('when').textContent=!D?'Not connected':demo?'Example only. These people are not real.':'Updated '+time(D.at);
+ fill('nums',[['New',c('new')],['Hot',c('hot')],['Warm',c('warm')],['Cold',c('cold')],['Buying',act.filter(l=>l.deal_type==='sale').length],['Renting',act.filter(l=>l.deal_type==='rental').length]].map(([n,v])=>h('div',{},h('b',{},D?String(v):'–'),h('span',{},n))));
+ const none=t=>h('p',{class:'row soft'},D?t:'No data to show.');
+ const rank=l=>l.band==='hot'&&l.overdue?0:l.band==='new'?1:l.band==='hot'?2:l.band==='warm'&&l.overdue?3:9;
+ const calls=act.filter(l=>rank(l)<9).sort((a,b)=>rank(a)-rank(b)||b.score-a.score).slice(0,5);
+ fill('calls',calls.length?calls.map(l=>h('div',{class:'row'},h('div',{class:'line'},h('button',{class:'name grow',onclick:()=>show(l.id)},l.full_name),h('span',{class:'tag'+(l.band==='hot'?' hot':'')},String(l.score)),l.phone&&h('a',{class:'btn',href:'tel:'+l.phone.replace(/[^\d+]/g,'')},l.phone)),h('p',{},reason(l)),h('p',{class:'soft'},wants(l)||'No details yet'),l.missing?.length?h('p',{class:'soft'},'Ask: '+ASK[l.missing[0]]):null)):none('Nobody to call right now.'));
+ fill('drafts',D?.drafts.length?D.drafts.map(draft):none('No drafts waiting.'));
+ fill('tasks',D?.tasks.length?D.tasks.map(t=>h('div',{class:'row'},h('div',{class:'line'},h('div',{class:'grow'},h('p',{},t.title),h('p',{class:'soft'+(t.due_at&&new Date(t.due_at)<Date.now()?' hot':'')},[t.lead_id&&lead(t.lead_id)?.full_name,{owner:'For you',manager:'For the Manager',sales:'For Sales'}[t.assigned_to],t.due_at?'due '+day(t.due_at):'no date'].filter(Boolean).join(' · '))),h('button',{onclick:()=>save('taskDone',{id:t.id},'Task done.')},'Done')))):none('No open tasks.'));
+ const quiet=act.filter(l=>l.overdue&&!calls.includes(l)).sort((a,b)=>new Date(a.next_action_at)-new Date(b.next_action_at)).slice(0,8);
+ fill('quiet',quiet.length?quiet.map(l=>h('div',{class:'row'},h('div',{class:'line'},h('button',{class:'name grow',onclick:()=>show(l.id)},l.full_name),h('span',{class:'soft'},'due '+day(l.next_action_at))),h('p',{class:'soft'},l.next_action||'No next action'))):none('Nobody else is past their follow-up date.'));
+ list()}
+function list(){
+ const q=$('q').value.trim().toLowerCase(),b=$('fband').value,t=$('ftype').value;
+ const all=(D?.leads||[]).filter(l=>(b==='closed'?closed(l):!closed(l)&&(!b||l.band===b))&&(!t||(l.purpose==='rent'?'rental':l.purpose?'sale':'unknown')===t)&&(!q||[l.full_name,l.phone,l.email,...(l.areas||[])].join(' ').toLowerCase().includes(q)));
+ fill('leads',all.map(l=>h('tr',{},h('td',{},h('button',{class:'name',onclick:()=>show(l.id)},l.full_name)),h('td',{},closed(l)?'':h('span',{class:'tag'+(l.band==='hot'?' hot':'')},`${l.score} ${l.band}`)),h('td',{},wants(l)||'Not known yet'),h('td',{},l.do_not_contact?'Do not contact':cap(l.stage)),h('td',{},l.next_action?l.next_action+(l.next_action_at?', '+day(l.next_action_at):''):''))));
+ $('more').textContent=!D?'':D.total>D.leads.length?`Showing the newest ${D.leads.length} of ${D.total} leads.`:all.length?'':'No leads match.'}
+function draft(a){
+ const l=lead(a.lead_id),stop=l?.do_not_contact,sent=a.status==='approved',id=a.id;
+ const head=h('div',{class:'line'},l?h('button',{class:'name grow',onclick:()=>show(l.id)},l.full_name):h('b',{class:'grow'},'No lead attached'),h('span',{class:'soft'},sent?'Approved, not sent yet':'Drafted '+day(a.created_at)));
+ if(stop)return h('div',{class:'row'},head,h('p',{class:'hot'},'This person asked not to be contacted. Don’t send this.'),h('div',{},h('button',{onclick:()=>save('reject',{id},'Draft rejected.')},'Reject draft')));
+ if(sent){const num=(l?.phone||'').replace(/\D/g,'').replace(/^00/,''),wa=/^[1-9]\d{8,14}$/.test(num);
+  const mark=channel=>save('sent',{id,channel},'Marked as sent. Follow-up date set.');
+  const copy=h('button',{onclick:()=>navigator.clipboard.writeText(a.content).then(()=>copy.textContent='Copied',()=>copy.textContent='Select the text to copy it')},'Copy');
+  return h('div',{class:'row'},head,h('p',{class:'say bubble'},a.content),h('div',{class:'line'},copy,wa&&h('a',{class:'btn',target:'_blank',rel:'noopener',href:`https://wa.me/${num}?text=${encodeURIComponent(a.content)}`},'Open in WhatsApp')),h('p',{class:'soft'},'Nothing is sent from here. After you send it yourself, choose how:'),h('div',{class:'line'},h('button',{class:'pri',onclick:()=>mark('whatsapp')},'Sent on WhatsApp'),h('button',{onclick:()=>mark('email')},'Sent by email')))}
+ const box=h('textarea',{id:'d-'+a.id,'aria-label':'Draft message',value:edits[a.id]?.was===a.content?edits[a.id].now:a.content,oninput:()=>edits[a.id]={was:a.content,now:box.value}});
+ return h('div',{class:'row'},head,l?.last_message&&h('p',{class:'soft say'},'They wrote: '+l.last_message),box,h('div',{class:'line'},h('button',{class:'pri',onclick:()=>{if(!box.value.trim())return box.focus();save('approve',{id,was:a.content,content:box.value},'Approved. Now send it yourself, then mark it as sent.',()=>delete edits[a.id])}},'Approve'),h('button',{onclick:()=>save('reject',{id},'Draft rejected.',()=>delete edits[a.id])},'Reject')))}
+
+const opt=(o,v)=>o.map(([k,n])=>h('option',{value:k,selected:k===(v??'')},n)),fld=(n,e,w)=>h('label',{class:w?'wide':''},n,e);
+async function show(id){
+ const l=lead(id);if(!l)return;open=id;const hist=h('div',{},h('p',{class:'soft'},'Loading messages…'));
+ const f={dir:h('select',{id:'c-dir'},opt([['outbound','I contacted them'],['inbound','They contacted me']])),ch:h('select',{id:'c-ch'},opt([['phone','Phone'],['whatsapp','WhatsApp'],['email','Email'],['meeting','In person']])),txt:h('textarea',{id:'c-txt',required:true,maxLength:3000}),next:h('input',{id:'c-next',maxLength:200,value:l.next_action||''}),at:h('input',{id:'c-at',type:'date',value:''})};
+ const g={purpose:h('select',{id:'e-purpose'},opt([['','Not known'],...Object.entries(PURPOSE)],l.purpose)),areas:h('input',{id:'e-areas',value:(l.areas||[]).join(', '),placeholder:'Separate with commas'}),budget:h('input',{id:'e-budget',type:'number',min:1,step:'any',value:l.budget_max_aed??''}),timeline:h('input',{id:'e-time',type:'number',min:0,step:1,value:l.timeline_months??''}),fin:h('select',{id:'e-fin'},opt([['','Not known'],...Object.entries(FIN)],l.financing)),stage:h('select',{id:'e-stage'},opt(STAGES.map(s=>[s,cap(s)]),l.stage)),notes:h('textarea',{id:'e-notes',value:l.notes||'',maxLength:5000})};
+ const log=e=>{e.preventDefault();save('contact',{id,direction:f.dir.value,channel:f.ch.value,content:f.txt.value,next:f.next.value,on:f.at.value},'Contact logged.')};
+ const upd=e=>{e.preventDefault();const set={},ar=g.areas.value.split(',').map(x=>x.trim()).filter(Boolean),ch=(el,was,col)=>{if(el.value.trim()!==String(was??'').trim())set[col]=el.value.trim()};
+  ch(g.purpose,l.purpose,'purpose');ch(g.budget,l.budget_max_aed,'budget_max_aed');ch(g.timeline,l.timeline_months,'timeline_months');ch(g.fin,l.financing,'financing');ch(g.stage,l.stage,'stage');ch(g.notes,l.notes,'notes');
+  if(ar.join('|')!==(l.areas||[]).join('|'))set.areas=ar;
+  if(!Object.keys(set).length)return $('dlg').close();save('edit',{id,set},'Details saved.')};
+ const stop=h('button',{onclick:()=>{if(stop.dataset.sure)return save('optOut',{id},'Marked as do not contact. Unsent drafts were rejected.');stop.dataset.sure=1;stop.textContent='Press again to confirm'}},'Mark as do not contact');
+ $('dlg').replaceChildren(h('div',{},h('div',{class:'line'},h('h2',{id:'dname',class:'grow'},l.full_name),h('button',{onclick:()=>$('dlg').close()},'Close')),
+  h('div',{},h('p',{},[l.phone,l.email].filter(Boolean).join(' · ')||'No contact details'),h('p',{class:'soft'},[wants(l),l.source&&'from '+l.source,'added '+day(l.created_at)].filter(Boolean).join(' · ')),l.missing?.length?h('p',{},'Ask next: '+ASK[l.missing[0]]):null,l.do_not_contact?h('p',{class:'hot'},'This person asked not to be contacted.'):null),
+  h('div',{},h('h3',{},'Messages'),hist),
+  !l.do_not_contact&&h('form',{onsubmit:log},h('h3',{class:'wide'},'Log a call or message'),fld('Who made contact',f.dir),fld('How',f.ch),fld('What was said',f.txt,1),fld('Next action',f.next),fld('On',f.at),h('button',{class:'pri'},'Save contact')),
+  h('form',{onsubmit:upd},h('h3',{class:'wide'},'Details'),fld('Looking to',g.purpose),fld('Areas',g.areas),fld('Budget up to (AED)',g.budget),fld('Months until they move or buy',g.timeline),fld('Payment',g.fin),fld('Stage',g.stage),fld('Notes',g.notes,1),h('button',{class:'pri'},'Save details')),
+  !l.do_not_contact&&h('div',{},stop)));
+ if(!$('dlg').open)$('dlg').showModal();
+ const paint=m=>open===id&&hist.replaceChildren(...(m.length?m.map(i=>h('div',{class:'bubble'+(i.direction==='outbound'?' out':'')},h('p',{class:'soft'},`${i.direction==='outbound'?'You':'Them'}, ${i.channel}, ${time(i.happened_at)}`),h('p',{class:'say'},i.content))):[h('p',{class:'soft'},'No messages yet.')]));
+ if(demo)return paint(l.last_message?[{direction:'inbound',channel:'website',happened_at:l.created_at,content:l.last_message}]:[]);
+ try{paint((await run('history',{id})).messages)}catch(e){if(open===id)hist.replaceChildren(h('p',{class:'soft'},'Messages could not be loaded. '+e.message))}}
+
+function example(){demo=true;const ago=d=>new Date(Date.now()-d*864e5).toISOString();
+ const p=(id,full_name,score,band,x)=>({id,full_name,score,band,stage:band==='new'?'new':'contacted',missing:[],areas:null,created_at:ago(4),phone:`+971 50 555 010${id}`,...x});
+ D={at:Date.now(),total:4,leads:[p(1,'Example: Omar',100,'hot',{purpose:'investment',deal_type:'sale',areas:['Dubai Creek Harbour'],budget_max_aed:2e6,timeline_months:1,financing:'cash',overdue:true,next_action:'Call about payment plans',next_action_at:ago(1),last_message:'Can you compare two payment plans for me?'}),p(2,'Example: Sara',75,'new',{purpose:'live_in',deal_type:'sale',areas:['Dubai Hills Estate'],budget_max_aed:3.2e6,timeline_months:3,missing:['financing'],next_action:'Send first reply',next_action_at:ago(0),overdue:true,last_message:'Looking for a family home near a school.'}),p(3,'Example: Lena',55,'warm',{purpose:'rent',deal_type:'rental',areas:['Business Bay'],budget_max_aed:95000,missing:['timeline'],overdue:true,next_action:'Ask about move-in date',next_action_at:ago(2)}),p(4,'Example: Tariq',20,'cold',{deal_type:'unknown',missing:['purpose','area'],overdue:true,next_action:'Check in',next_action_at:ago(3)})],
+ drafts:[{id:1,lead_id:2,status:'pending',created_at:ago(0),content:'Hi Sara, thanks for your enquiry about Dubai Hills Estate. I can help you narrow down the right options. Will you be paying cash or using a mortgage?'}],tasks:[{id:1,lead_id:1,title:'Confirm registration and escrow with the developer',assigned_to:'owner',due_at:ago(-1)}]};
+ draw();say('This is an example. The people are not real and nothing you press is saved.',h('button',{class:'pri',onclick:()=>load()},'Back to my leads'))}
+
+$('refresh').onclick=()=>load();for(const i of['q','fband','ftype'])$(i).addEventListener('input',list);
+$('dlg').addEventListener('close',()=>open=null);
+$('tform').onsubmit=e=>{e.preventDefault();save('addTask',{title:$('t-title').value,who:$('t-who').value,due:$('t-due').value},'Task added.',()=>e.target.reset())};
+$('lform').onsubmit=e=>{e.preventDefault();save('addLead',{name:$('l-name').value,phone:$('l-phone').value,email:$('l-email').value.trim(),source:$('l-source').value,notes:$('l-notes').value,agreed:$('l-ok').checked},'Lead added.',()=>e.target.reset())};
+$('out').onclick=async()=>{try{await run('logout')}catch{}location.reload()};
+addEventListener('pageshow',e=>e.persisted&&location.reload());
+load();
+}</script></body></html>
