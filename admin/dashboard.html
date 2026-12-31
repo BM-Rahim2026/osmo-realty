@@ -39,7 +39,7 @@ dialog>div{display:grid;gap:18px}.say{white-space:pre-wrap;overflow-wrap:anywher
 <main>
 <div id="msg" role="status" hidden></div>
 <div class="cols"><section><h2>Call today</h2><div id="calls"></div></section><section><h2>Needs your approval</h2><div id="drafts"></div></section></div>
-<section><h2>Ready for the agent</h2><div id="ready"></div>
+<section style="margin-bottom:36px"><h2>Ready for the agent</h2><div id="ready"></div>
 <details id="abox"><summary>Agent details and test</summary><form id="aform"><label>Agent’s name<input id="a-name" maxlength="60"></label><label>Agent’s WhatsApp number<input id="a-num" type="tel" required placeholder="+971"></label><button class="pri">Save agent</button><p id="a-note" class="wide soft"></p></form></details></section>
 <div class="cols"><section><h2>Tasks</h2><div id="tasks"></div>
 <details><summary>Add a task</summary><form id="tform"><label class="wide">Task<input id="t-title" required maxlength="300"></label><label>Due date<input id="t-due" type="date"></label><label>For<select id="t-who"><option value="owner">Me</option><option value="manager">Manager</option><option value="sales">Sales</option></select></label><button class="pri">Add task</button></form></details></section>
