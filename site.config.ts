@@ -19,6 +19,9 @@ export const site = {
   contact: { whatsapp: "", phone: "", email: "", address: "" }, // whatsapp and phone as +9715XXXXXXXX
   legal: { companyName: "", licenceNumber: "", registrationNumber: "" },
 
+  // A lead is offered to the agent only when it meets all of these. Rental budgets are per year.
+  forward: { minScore: 70, maxMonths: 6, minBudget: { sale: 500_000, rental: 40_000 } },
+
   areas: [
     { name: "Dubai Marina", note: "Waterfront apartment towers around a marina and promenade." },
     { name: "Jumeirah Village Circle", note: "Apartments and townhouses set around neighbourhood parks." },

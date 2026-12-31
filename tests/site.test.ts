@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { enquirySchema, normalisePhone } from "../lib/enquiry.ts";
 import { newSession, passwordOk, sessionOk } from "../lib/admin-auth.ts";
 import { actionSchema } from "../lib/admin-data.ts";
+import { notReady } from "../lib/qualify.ts";
+import { site } from "../site.config.ts";
 import { looksLikeBot } from "../lib/bot.ts";
 import { allListings, filterListings, publishable } from "../lib/listings.ts";
 
@@ -60,4 +62,14 @@ test("the dashboard only accepts known actions and fields", () => {
   assert.ok(!actionSchema.safeParse({ action: "edit", id: 1, set: { do_not_contact: false } }).success);
   assert.ok(!actionSchema.safeParse({ action: "reject", id: "1&status=eq.approved" }).success);
   assert.ok(actionSchema.safeParse({ action: "edit", id: 1, set: { purpose: "", budget_max_aed: "2000000" } }).success);
+});
+
+test("only realistic, reachable leads are offered to the agent", () => {
+  const ok = { phone: "+971500000000", purpose: "investment", budget_max_aed: "2000000", timeline_months: 3, score: 75, stage: "contacted" };
+  const why = (x: object) => notReady({ ...ok, ...x }, site.forward);
+  assert.deepEqual(why({}), []);
+  assert.deepEqual(why({ timeline_months: 0 }), []);
+  assert.deepEqual(why({ purpose: "rent", budget_max_aed: 90000 }), []);
+  for (const bad of [{ budget_max_aed: 50 }, { budget_max_aed: null }, { phone: null }, { score: 69 }, { score: undefined }, { timeline_months: 7 }, { timeline_months: null }, { purpose: null }, { do_not_contact: true }, { stage: "lost" }])
+    assert.equal(why(bad).length, 1, JSON.stringify(bad));
 });

@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { site } from "../site.config.ts";
 import { normalisePhone } from "./enquiry.ts";
+import { notReady } from "./qualify.ts";
 
 // Everything the owner's dashboard may do. The browser can only ask for these actions.
 const id = z.number().int().positive();
@@ -24,6 +26,7 @@ export const actionSchema = z.discriminatedUnion("action", [
     areas: z.array(text(100).min(1)).max(30),
   }).partial().refine((s) => Object.keys(s).length > 0) }),
   z.object({ action: z.literal("optOut"), id }),
+  z.object({ action: z.literal("forwarded"), id }),
   z.object({ action: z.literal("addLead"), name: text(120).min(1), phone: text(40), email: z.union([z.literal(""), z.email().max(200)]), source: text(100), notes: text(3000), agreed: z.literal(true) }),
 ]);
 export type Action = z.infer<typeof actionSchema>;
@@ -61,16 +64,18 @@ async function then(steps: () => Promise<unknown>, note: string) {
 export async function run(a: Action): Promise<object> {
   switch (a.action) {
     case "load": {
-      const [leads, scores, drafts, tasks] = await Promise.all([
+      const [leads, scores, drafts, tasks, passed] = await Promise.all([
         db("GET", "leads?select=*&order=created_at.desc&limit=500"),
         db("GET", "lead_scores?select=id,score,band,missing,overdue,deal_type,last_inbound_at&limit=1000"),
         db("GET", "approvals?select=*&or=(status.eq.pending,and(status.eq.approved,sent_at.is.null))&order=created_at&limit=200"),
         db("GET", "tasks?select=*&done_at=is.null&order=due_at.asc.nullslast,id&limit=200"),
+        db("GET", "interactions?select=lead_id,happened_at&channel=eq.agent&order=happened_at.desc&limit=1000"),
       ]);
       const ids = [...new Set(drafts.map((d) => d.lead_id).filter(Boolean))];
       const said = ids.length ? await db("GET", `interactions?select=lead_id,content&direction=eq.inbound&lead_id=in.(${ids.join(",")})&order=happened_at.desc&limit=1000`) : [];
       const by = new Map(scores.map((s) => [s.id, s]));
-      const all = leads.map((l): Row => ({ ...l, ...by.get(l.id), last_message: said.find((m) => m.lead_id === l.id)?.content?.slice(0, 300) ?? null }));
+      const all = leads.map((l): Row => ({ ...l, ...by.get(l.id), last_message: said.find((m) => m.lead_id === l.id)?.content?.slice(0, 300) ?? null, forwarded_at: passed.find((m) => m.lead_id === l.id)?.happened_at ?? null }))
+        .map((l): Row => ({ ...l, not_ready: notReady(l, site.forward) }));
       all.sort((x, y) => (y.score ?? -1) - (x.score ?? -1));
       return { total: leads.total, leads: all, drafts: [...drafts], tasks: [...tasks] };
     }
@@ -112,6 +117,22 @@ export async function run(a: Action): Promise<object> {
     case "optOut": {
       const done = await db("PATCH", `leads?id=eq.${a.id}`, { do_not_contact: true, next_action: null, next_action_at: null });
       return { ...changed(done), ...await then(() => db("PATCH", `approvals?lead_id=eq.${a.id}&sent_at=is.null&status=neq.rejected`, { status: "rejected" }), "Marked as do not contact, but some drafts are still open. Reject them yourself.") };
+    }
+    case "forwarded": {
+      // The owner has already sent it on WhatsApp. This only records it.
+      const [[l], [s], before] = await Promise.all([
+        db("GET", `leads?select=*&id=eq.${a.id}`), db("GET", `lead_scores?select=score&id=eq.${a.id}`),
+        db("GET", `interactions?select=id&lead_id=eq.${a.id}&channel=eq.agent&limit=1`),
+      ]);
+      if (!l || before.length) return { n: 0 };
+      const why = notReady({ ...l, ...s }, site.forward);
+      if (why.length) throw new Refused(`This lead isn't ready for the agent: ${why.join(", ")}.`);
+      await db("POST", "interactions", { lead_id: a.id, direction: "outbound", channel: "agent", content: "Lead details forwarded to the agent on WhatsApp. This was not a message to the client." });
+      const tomorrow = new Date(Date.now() + 28 * 3600_000).toISOString().slice(0, 10); // tomorrow's date in Dubai
+      return { n: 1, ...await then(async () => {
+        await db("PATCH", `leads?id=eq.${a.id}&stage=in.(new,contacted)`, { stage: "qualified" });
+        await db("PATCH", `leads?id=eq.${a.id}`, { next_action: "Check the agent has contacted them", next_action_at: due(tomorrow) });
+      }, "Recorded as forwarded, but the reminder wasn't saved. Open the lead and check.") };
     }
     case "addLead": {
       const phone = a.phone ? normalisePhone(a.phone) : "";

@@ -39,6 +39,8 @@ dialog>div{display:grid;gap:18px}.say{white-space:pre-wrap;overflow-wrap:anywher
 <main>
 <div id="msg" role="status" hidden></div>
 <div class="cols"><section><h2>Call today</h2><div id="calls"></div></section><section><h2>Needs your approval</h2><div id="drafts"></div></section></div>
+<section><h2>Ready for the agent</h2><div id="ready"></div>
+<details id="abox"><summary>Agent details and test</summary><form id="aform"><label>Agent’s name<input id="a-name" maxlength="60"></label><label>Agent’s WhatsApp number<input id="a-num" type="tel" required placeholder="+971"></label><button class="pri">Save agent</button><p id="a-note" class="wide soft"></p></form></details></section>
 <div class="cols"><section><h2>Tasks</h2><div id="tasks"></div>
 <details><summary>Add a task</summary><form id="tform"><label class="wide">Task<input id="t-title" required maxlength="300"></label><label>Due date<input id="t-due" type="date"></label><label>For<select id="t-who"><option value="owner">Me</option><option value="manager">Manager</option><option value="sales">Sales</option></select></label><button class="pri">Add task</button></form></details></section>
 <section><h2>Going quiet</h2><div id="quiet"></div></section></div>
@@ -63,6 +65,15 @@ const ASK={purpose:'Is this to live in, to invest or to rent?',area:'Which areas
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'',closed=l=>l.do_not_contact||['won','lost'].includes(l.stage),lead=i=>D.leads.find(l=>l.id===i);
 const wants=l=>[PURPOSE[l.purpose],l.areas?.join(', '),l.budget_max_aed&&'up to '+aed(l.budget_max_aed),l.timeline_months!=null&&(l.timeline_months?`within ${l.timeline_months} month${l.timeline_months>1?'s':''}`:'now'),FIN[l.financing]].filter(Boolean).join(' · ');
 
+// The agent's number stays in this browser only. Opening WhatsApp sends nothing until the owner presses send there.
+const agent=()=>{try{return JSON.parse(localStorage.getItem('agent'))}catch{return null}};
+const waNum=s=>{let d=s.replace(/\(0\)/,'').replace(/\D/g,'').replace(/^00/,'');if(/^0[1-9]\d{8}$/.test(d))d='971'+d.slice(1);else if(/^5\d{8}$/.test(d))d='971'+d;return/^[1-9]\d{9,14}$/.test(d)?d:''};
+const brief=(l,test)=>[test?'TEST ONLY, not a real client':'New qualified lead: OSMO Realty','',l.full_name,l.phone,wants(l),'','Please contact them today and tell me how it went.'].join('\n');
+const toAgent=(l,label,test)=>{const a=agent();return a?h('a',{class:'btn',target:'_blank',rel:'noopener',href:`https://wa.me/${a.num}?text=${encodeURIComponent(brief(l,test))}`},label):h('button',{onclick:()=>{$('dlg').close();$('abox').open=true;$('a-num').focus()}},'Add the agent’s number first')};
+const FAKE={full_name:'Test Client',phone:'+971 50 000 0000',purpose:'investment',areas:['Dubai Creek Harbour'],budget_max_aed:2e6,timeline_months:3,financing:'cash'};
+const pass=l=>h('div',{class:'line'},toAgent(l,'Forward to '+(agent()?.name||'agent')),agent()&&h('button',{onclick:()=>save('forwarded',{id:l.id},'Recorded as forwarded. You’ll be reminded tomorrow to check the agent called.')},'I sent it'));
+function agentBox(){const a=agent();$('a-name').value=a?.name||'';$('a-num').value=a?'+'+a.num:'';fill('a-note',a&&[toAgent(FAKE,'Send a test message',true),' '],a?'The test uses a made-up client.':'Use your own number for a first test. It is kept only in this browser.')}
+
 const run=async(action,data)=>{let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(40000)})}catch{throw{unclear:true,message:'No answer from the website. Check your connection and try again.'}}
  const b=await r.json().catch(()=>({}));if(r.ok)return b;if(r.status===401)throw{out:true,message:'You have been signed out.'};if(r.status>=500)throw{unclear:true,message:'The lead database didn’t answer. Wait a moment and try again.'};throw{message:b.error||'Something went wrong. Please try again.'}};
 const say=(text,...btn)=>{$('msg').hidden=!text;fill('msg',text&&h('p',{},text),...btn)};
@@ -86,6 +97,8 @@ function draw(){
  $('when').textContent=!D?'Not connected':demo?'Example only. These people are not real.':'Updated '+time(D.at);
  fill('nums',[['New',c('new')],['Hot',c('hot')],['Warm',c('warm')],['Cold',c('cold')],['Buying',act.filter(l=>l.deal_type==='sale').length],['Renting',act.filter(l=>l.deal_type==='rental').length]].map(([n,v])=>h('div',{},h('b',{},D?String(v):'–'),h('span',{},n))));
  const none=t=>h('p',{class:'row soft'},D?t:'No data to show.');
+ const ready=act.filter(l=>l.not_ready&&!l.not_ready.length&&!l.forwarded_at);
+ fill('ready',ready.length?ready.map(l=>h('div',{class:'row'},h('div',{class:'line'},h('button',{class:'name grow',onclick:()=>show(l.id)},l.full_name),h('span',{class:'tag hot'},String(l.score))),h('p',{class:'soft'},wants(l)),pass(l))):none('No leads are ready to forward.'));
  const rank=l=>l.band==='hot'&&l.overdue?0:l.band==='new'?1:l.band==='hot'?2:l.band==='warm'&&l.overdue?3:9;
  const calls=act.filter(l=>rank(l)<9).sort((a,b)=>rank(a)-rank(b)||b.score-a.score).slice(0,5);
  fill('calls',calls.length?calls.map(l=>h('div',{class:'row'},h('div',{class:'line'},h('button',{class:'name grow',onclick:()=>show(l.id)},l.full_name),h('span',{class:'tag'+(l.band==='hot'?' hot':'')},String(l.score)),l.phone&&h('a',{class:'btn',href:'tel:'+l.phone.replace(/[^\d+]/g,'')},l.phone)),h('p',{},reason(l)),h('p',{class:'soft'},wants(l)||'No details yet'),l.missing?.length?h('p',{class:'soft'},'Ask: '+ASK[l.missing[0]]):null)):none('Nobody to call right now.'));
@@ -123,12 +136,13 @@ async function show(id){
  const stop=h('button',{onclick:()=>{if(stop.dataset.sure)return save('optOut',{id},'Marked as do not contact. Unsent drafts were rejected.');stop.dataset.sure=1;stop.textContent='Press again to confirm'}},'Mark as do not contact');
  $('dlg').replaceChildren(h('div',{},h('div',{class:'line'},h('h2',{id:'dname',class:'grow'},l.full_name),h('button',{onclick:()=>$('dlg').close()},'Close')),
   h('div',{},h('p',{},[l.phone,l.email].filter(Boolean).join(' · ')||'No contact details'),h('p',{class:'soft'},[wants(l),l.source&&'from '+l.source,'added '+day(l.created_at)].filter(Boolean).join(' · ')),l.missing?.length?h('p',{},'Ask next: '+ASK[l.missing[0]]):null,l.do_not_contact?h('p',{class:'hot'},'This person asked not to be contacted.'):null),
+  !closed(l)&&l.not_ready&&h('div',{},h('h3',{},'Agent'),l.forwarded_at?h('p',{class:'soft'},'Forwarded on '+time(l.forwarded_at)):l.not_ready.length?h('p',{class:'soft'},'Not ready to forward: '+l.not_ready.join(', ')+'.'):pass(l)),
   h('div',{},h('h3',{},'Messages'),hist),
   !l.do_not_contact&&h('form',{onsubmit:log},h('h3',{class:'wide'},'Log a call or message'),fld('Who made contact',f.dir),fld('How',f.ch),fld('What was said',f.txt,1),fld('Next action',f.next),fld('On',f.at),h('button',{class:'pri'},'Save contact')),
   h('form',{onsubmit:upd},h('h3',{class:'wide'},'Details'),fld('Looking to',g.purpose),fld('Areas',g.areas),fld('Budget up to (AED)',g.budget),fld('Months until they move or buy',g.timeline),fld('Payment',g.fin),fld('Stage',g.stage),fld('Notes',g.notes,1),h('button',{class:'pri'},'Save details')),
   !l.do_not_contact&&h('div',{},stop)));
  if(!$('dlg').open)$('dlg').showModal();
- const paint=m=>open===id&&hist.replaceChildren(...(m.length?m.map(i=>h('div',{class:'bubble'+(i.direction==='outbound'?' out':'')},h('p',{class:'soft'},`${i.direction==='outbound'?'You':'Them'}, ${i.channel}, ${time(i.happened_at)}`),h('p',{class:'say'},i.content))):[h('p',{class:'soft'},'No messages yet.')]));
+ const paint=m=>open===id&&hist.replaceChildren(...(m.length?m.map(i=>h('div',{class:'bubble'+(i.direction==='outbound'?' out':'')},h('p',{class:'soft'},i.channel==='agent'?'Forwarded, '+time(i.happened_at):`${i.direction==='outbound'?'You':'Them'}, ${i.channel}, ${time(i.happened_at)}`),h('p',{class:'say'},i.content))):[h('p',{class:'soft'},'No messages yet.')]));
  if(demo)return paint(l.last_message?[{direction:'inbound',channel:'website',happened_at:l.created_at,content:l.last_message}]:[]);
  try{paint((await run('history',{id})).messages)}catch(e){if(open===id)hist.replaceChildren(h('p',{class:'soft'},'Messages could not be loaded. '+e.message))}}
 
@@ -142,6 +156,9 @@ $('refresh').onclick=()=>load();for(const i of['q','fband','ftype'])$(i).addEven
 $('dlg').addEventListener('close',()=>open=null);
 $('tform').onsubmit=e=>{e.preventDefault();save('addTask',{title:$('t-title').value,who:$('t-who').value,due:$('t-due').value},'Task added.',()=>e.target.reset())};
 $('lform').onsubmit=e=>{e.preventDefault();save('addLead',{name:$('l-name').value,phone:$('l-phone').value,email:$('l-email').value.trim(),source:$('l-source').value,notes:$('l-notes').value,agreed:$('l-ok').checked},'Lead added.',()=>e.target.reset())};
+$('aform').onsubmit=e=>{e.preventDefault();const num=waNum($('a-num').value);if(!num)return fill('a-note','That number doesn’t look right. Include the country code, like +971.');
+ try{localStorage.setItem('agent',JSON.stringify({name:$('a-name').value.trim(),num}))}catch{return fill('a-note','This browser wouldn’t save the number.')}agentBox();if(D)draw()};
+agentBox();
 $('out').onclick=async()=>{try{await run('logout')}catch{}location.reload()};
 addEventListener('pageshow',e=>e.persisted&&location.reload());
 load();
