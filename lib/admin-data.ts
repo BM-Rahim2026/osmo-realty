@@ -77,7 +77,7 @@ export async function run(a: Action): Promise<object> {
       const all = leads.map((l): Row => ({ ...l, ...by.get(l.id), last_message: said.find((m) => m.lead_id === l.id)?.content?.slice(0, 300) ?? null, forwarded_at: passed.find((m) => m.lead_id === l.id)?.happened_at ?? null }))
         .map((l): Row => ({ ...l, not_ready: notReady(l, site.forward) }));
       all.sort((x, y) => (y.score ?? -1) - (x.score ?? -1));
-      return { total: leads.total, leads: all, drafts: [...drafts], tasks: [...tasks] };
+      return { total: leads.total, leads: all, drafts: [...drafts], tasks: [...tasks], agent: normalisePhone(process.env.AGENT_WHATSAPP ?? "") };
     }
     case "history": return { messages: [...await db("GET", `interactions?select=happened_at,direction,channel,content&lead_id=eq.${a.id}&order=happened_at.desc&limit=50`)] };
     case "approve": {

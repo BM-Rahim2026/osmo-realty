@@ -65,14 +65,14 @@ const ASK={purpose:'Is this to live in, to invest or to rent?',area:'Which areas
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'',closed=l=>l.do_not_contact||['won','lost'].includes(l.stage),lead=i=>D.leads.find(l=>l.id===i);
 const wants=l=>[PURPOSE[l.purpose],l.areas?.join(', '),l.budget_max_aed&&'up to '+aed(l.budget_max_aed),l.timeline_months!=null&&(l.timeline_months?`within ${l.timeline_months} month${l.timeline_months>1?'s':''}`:'now'),FIN[l.financing]].filter(Boolean).join(' · ');
 
-// The agent's number stays in this browser only. Opening WhatsApp sends nothing until the owner presses send there.
-const agent=()=>{try{return JSON.parse(localStorage.getItem('agent'))}catch{return null}};
+// AGENT_WHATSAPP in Vercel is the usual number; one saved here replaces it in this browser only. Opening WhatsApp sends nothing until the owner presses send there.
+const agent=()=>{let a;try{a=JSON.parse(localStorage.getItem('agent'))}catch{}return a||(D?.agent?{name:'',num:D.agent.replace(/\D/g,'')}:null)};
 const waNum=s=>{let d=s.replace(/\(0\)/,'').replace(/\D/g,'').replace(/^00/,'');if(/^0[1-9]\d{8}$/.test(d))d='971'+d.slice(1);else if(/^5\d{8}$/.test(d))d='971'+d;return/^[1-9]\d{9,14}$/.test(d)?d:''};
 const brief=(l,test)=>[test?'TEST ONLY, not a real client':'New qualified lead: OSMO Realty','',l.full_name,l.phone,wants(l),'','Please contact them today and tell me how it went.'].join('\n');
 const toAgent=(l,label,test)=>{const a=agent();return a?h('a',{class:'btn',target:'_blank',rel:'noopener',href:`https://wa.me/${a.num}?text=${encodeURIComponent(brief(l,test))}`},label):h('button',{onclick:()=>{$('dlg').close();$('abox').open=true;$('a-num').focus()}},'Add the agent’s number first')};
 const FAKE={full_name:'Test Client',phone:'+971 50 000 0000',purpose:'investment',areas:['Dubai Creek Harbour'],budget_max_aed:2e6,timeline_months:3,financing:'cash'};
 const pass=l=>h('div',{class:'line'},toAgent(l,'Forward to '+(agent()?.name||'agent')),agent()&&h('button',{onclick:()=>save('forwarded',{id:l.id},'Recorded as forwarded. You’ll be reminded tomorrow to check the agent called.')},'I sent it'));
-function agentBox(){const a=agent();$('a-name').value=a?.name||'';$('a-num').value=a?'+'+a.num:'';fill('a-note',a&&[toAgent(FAKE,'Send a test message',true),' '],a?'The test uses a made-up client.':'Use your own number for a first test. It is kept only in this browser.')}
+function agentBox(){const a=agent();$('a-name').value=a?.name||'';$('a-num').value=a?'+'+a.num:'';fill('a-note',a&&[toAgent(FAKE,'Send a test message',true),' '],a?'The test uses a made-up client. Saving another number changes it in this browser only.':'Use your own number for a first test. It is kept only in this browser.')}
 
 const run=async(action,data)=>{let r;try{r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(40000)})}catch{throw{unclear:true,message:'No answer from the website. Check your connection and try again.'}}
  const b=await r.json().catch(()=>({}));if(r.ok)return b;if(r.status===401)throw{out:true,message:'You have been signed out.'};if(r.status>=500)throw{unclear:true,message:'The lead database didn’t answer. Wait a moment and try again.'};throw{message:b.error||'Something went wrong. Please try again.'}};
@@ -81,7 +81,7 @@ const lock=b=>{busy=b;document.querySelectorAll('button').forEach(e=>e.disabled=
 
 async function load(note){
  if(busy)return;lock(true);demo=false;$('when').textContent='Loading your leads…';
- try{D=await run('load');D.at=Date.now();lock(false);draw();say(note||'')}
+ try{D=await run('load');D.at=Date.now();lock(false);agentBox();draw();say(note||'')}
  catch(e){lock(false);if(e.out)D=null;draw();say((note?note+' ':'')+e.message,h('button',{class:'pri',onclick:()=>e.out?location.reload():load()},e.out?'Sign in':'Try again'))}
  if(D&&!D.total&&!demo)say(note||'You have no leads yet. New website enquiries will appear here.',h('button',{onclick:example},'See an example'))}
 // One write, never repeated by itself. An unclear answer is reported as unclear.
@@ -158,7 +158,6 @@ $('tform').onsubmit=e=>{e.preventDefault();save('addTask',{title:$('t-title').va
 $('lform').onsubmit=e=>{e.preventDefault();save('addLead',{name:$('l-name').value,phone:$('l-phone').value,email:$('l-email').value.trim(),source:$('l-source').value,notes:$('l-notes').value,agreed:$('l-ok').checked},'Lead added.',()=>e.target.reset())};
 $('aform').onsubmit=e=>{e.preventDefault();const num=waNum($('a-num').value);if(!num)return fill('a-note','That number doesn’t look right. Include the country code, like +971.');
  try{localStorage.setItem('agent',JSON.stringify({name:$('a-name').value.trim(),num}))}catch{return fill('a-note','This browser wouldn’t save the number.')}agentBox();if(D)draw()};
-agentBox();
 $('out').onclick=async()=>{try{await run('logout')}catch{}location.reload()};
 addEventListener('pageshow',e=>e.persisted&&location.reload());
 load();
